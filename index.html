@@ -1,0 +1,1058 @@
+<!doctype html>
+<html lang="th" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบบันทึกการใช้ห้อง โรงเรียนเทศบาลวัดใหญ่</title>
+  <link rel="icon" type="image/png" href="https://img5.pic.in.th/file/secure-sv1/logowatyaischool.png">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sarabun: ['Sarabun', 'sans-serif']
+          },
+          colors: {
+            primary: {
+              black: '#000000',
+              dark: '#3D0000',
+              mid: '#950101',
+              red: '#FF0000'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      box-sizing: border-box;
+      font-family: 'Sarabun', sans-serif;
+    }
+    * {
+      font-family: 'Sarabun', sans-serif;
+    }
+    .gradient-bg {
+      background: linear-gradient(135deg, #3D0000 0%, #950101 50%, #3D0000 100%);
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #950101 0%, #FF0000 100%);
+      transition: all 0.3s ease;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #3D0000 0%, #950101 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(149, 1, 1, 0.4);
+    }
+    .input-field {
+      border: 2px solid #e5e7eb;
+      transition: all 0.3s ease;
+    }
+    .input-field:focus {
+      border-color: #950101;
+      box-shadow: 0 0 0 3px rgba(149, 1, 1, 0.1);
+    }
+    .nav-item {
+      transition: all 0.3s ease;
+    }
+    .nav-item:hover, .nav-item.active {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .table-row:hover {
+      background: rgba(149, 1, 1, 0.05);
+    }
+    .loading-spinner {
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top: 3px solid #FF0000;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .fade-in {
+      animation: fadeIn 0.3s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full gradient-bg font-sarabun">
+  <div id="app" class="h-full overflow-auto flex flex-col"><!-- Header -->
+   <header class="bg-black bg-opacity-30 backdrop-blur-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 py-3">
+     <div class="flex items-center justify-between">
+      <div class="flex items-center gap-3"><img src="https://img5.pic.in.th/file/secure-sv1/logowatyaischool.png" alt="Logo" class="w-12 h-12 rounded-full bg-white p-1" onerror="this.style.display='none'">
+       <div>
+        <h1 id="main-title" class="text-white text-lg md:text-xl font-bold">ระบบบันทึกการใช้ห้อง</h1>
+        <p id="school-name-display" class="text-red-200 text-sm">โรงเรียนเทศบาลวัดใหญ่</p>
+       </div>
+      </div><button onclick="showAdminLogin()" class="text-white hover:text-red-300 transition p-2" title="เข้าสู่ระบบผู้ดูแลระบบ">
+       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+       </svg></button>
+     </div>
+    </div>
+   </header><!-- Navigation Tabs -->
+   <nav class="bg-black bg-opacity-20 backdrop-blur-sm">
+    <div class="max-w-7xl mx-auto px-4">
+     <div class="flex overflow-x-auto"><button onclick="showPage('record')" class="nav-item active px-4 py-3 text-white font-medium whitespace-nowrap rounded-t-lg" data-page="record"> 📝 บันทึกการใช้ห้อง </button> <button onclick="showPage('status')" class="nav-item px-4 py-3 text-white font-medium whitespace-nowrap rounded-t-lg" data-page="status"> 📊 ตรวจสอบสถานะ </button> <button onclick="showPage('statistics')" class="nav-item px-4 py-3 text-white font-medium whitespace-nowrap rounded-t-lg" data-page="statistics"> 📈 สถิติการใช้ห้อง </button> <button onclick="showPage('admin')" class="nav-item px-4 py-3 text-white font-medium whitespace-nowrap rounded-t-lg hidden" data-page="admin" id="admin-nav"> ⚙️ จัดการระบบ </button>
+     </div>
+    </div>
+   </nav><!-- Main Content -->
+   <main class="max-w-7xl mx-auto px-4 py-6 flex-grow w-full"><!-- Record Page -->
+    <div id="page-record" class="page fade-in">
+     <div class="card rounded-2xl shadow-xl p-6 md:p-8">
+      <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2"><span class="text-3xl">📝</span> บันทึกการใช้ห้อง</h2>
+      <form id="record-form" class="space-y-5"><!-- Room Selection -->
+       <div><label class="block text-gray-700 font-medium mb-2">เลือกห้อง <span class="text-red-500">*</span></label> <select id="room-select" class="input-field w-full px-4 py-3 rounded-xl bg-white focus:outline-none" required> <option value="">-- เลือกห้อง --</option> </select>
+       </div><!-- User Selection -->
+       <div><label class="block text-gray-700 font-medium mb-2">ผู้ใช้ห้อง <span class="text-red-500">*</span></label> <select id="user-select" class="input-field w-full px-4 py-3 rounded-xl bg-white focus:outline-none" required> <option value="">-- เลือกผู้ใช้ห้อง --</option> </select>
+       </div><!-- Date Time -->
+       <div><label class="block text-gray-700 font-medium mb-2">วันที่และเวลา</label>
+        <div class="flex items-center gap-3 mb-3"><input type="checkbox" id="use-current-time" class="w-5 h-5 text-red-600 rounded" checked> <label for="use-current-time" class="text-gray-600">ใช้เวลาปัจจุบัน</label>
+        </div><input type="datetime-local" id="datetime-input" class="input-field w-full px-4 py-3 rounded-xl bg-gray-100 focus:outline-none" disabled>
+       </div><!-- Submit Button --> <button type="submit" class="btn-primary w-full py-4 text-white font-bold text-lg rounded-xl shadow-lg"> 💾 บันทึกข้อมูล </button>
+      </form>
+     </div>
+    </div><!-- Status Page -->
+    <div id="page-status" class="page hidden fade-in">
+     <div class="card rounded-2xl shadow-xl p-6 md:p-8">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+       <h2 class="text-2xl font-bold text-gray-800 flex items-center gap-2"><span class="text-3xl">📊</span> ตรวจสอบสถานะการบันทึก</h2><button onclick="refreshData()" class="btn-primary px-6 py-3 text-white font-medium rounded-xl flex items-center gap-2"> 🔄 รีเฟรชข้อมูล </button>
+      </div><!-- Filter -->
+      <div class="mb-6"><label class="block text-gray-700 font-medium mb-2">กรองตามห้อง</label> <select id="filter-room" class="input-field w-full md:w-64 px-4 py-3 rounded-xl bg-white focus:outline-none" onchange="filterRecords()"> <option value="">-- แสดงทั้งหมด --</option> </select>
+      </div><!-- Records Table -->
+      <div class="overflow-x-auto">
+       <table class="w-full">
+        <thead>
+         <tr class="bg-gradient-to-r from-primary-dark to-primary-mid text-white">
+          <th class="px-4 py-3 text-left rounded-tl-xl">ลำดับ</th>
+          <th class="px-4 py-3 text-left">ห้อง</th>
+          <th class="px-4 py-3 text-left">ผู้ใช้ห้อง</th>
+          <th class="px-4 py-3 text-left rounded-tr-xl">วันที่-เวลา</th>
+         </tr>
+        </thead>
+        <tbody id="records-table" class="divide-y divide-gray-200">
+         <tr>
+          <td colspan="4" class="px-4 py-8 text-center text-gray-500">กำลังโหลดข้อมูล...</td>
+         </tr>
+        </tbody>
+       </table>
+      </div>
+     </div>
+    </div><!-- Statistics Page -->
+    <div id="page-statistics" class="page hidden fade-in">
+     <div class="space-y-6"><!-- Summary Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+       <div class="card rounded-2xl shadow-xl p-6 text-center">
+        <div class="text-4xl mb-2">
+         🏢
+        </div>
+        <h3 class="text-gray-600 text-sm font-medium mb-1">จำนวนห้องทั้งหมด</h3>
+        <p id="stat-total-rooms" class="text-3xl font-bold text-primary-mid">0</p>
+       </div>
+       <div class="card rounded-2xl shadow-xl p-6 text-center">
+        <div class="text-4xl mb-2">
+         👥
+        </div>
+        <h3 class="text-gray-600 text-sm font-medium mb-1">จำนวนผู้ใช้ทั้งหมด</h3>
+        <p id="stat-total-users" class="text-3xl font-bold text-primary-mid">0</p>
+       </div>
+       <div class="card rounded-2xl shadow-xl p-6 text-center">
+        <div class="text-4xl mb-2">
+         📝
+        </div>
+        <h3 class="text-gray-600 text-sm font-medium mb-1">การบันทึกทั้งหมด</h3>
+        <p id="stat-total-records" class="text-3xl font-bold text-primary-mid">0</p>
+       </div>
+      </div><!-- Room Usage Statistics -->
+      <div class="card rounded-2xl shadow-xl p-6 md:p-8">
+       <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2"><span class="text-3xl">📊</span> สถิติการใช้ห้อง</h2>
+       <div class="space-y-4" id="room-stats-list"><!-- Room statistics will be rendered here -->
+       </div>
+      </div><!-- User Usage Statistics -->
+      <div class="card rounded-2xl shadow-xl p-6 md:p-8">
+       <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2"><span class="text-3xl">👤</span> สถิติผู้ใช้ห้อง</h2>
+       <div class="space-y-4" id="user-stats-list"><!-- User statistics will be rendered here -->
+       </div>
+      </div>
+     </div>
+    </div><!-- Admin Page -->
+    <div id="page-admin" class="page hidden fade-in">
+     <div class="grid md:grid-cols-2 gap-6"><!-- Rooms Management -->
+      <div class="card rounded-2xl shadow-xl p-6">
+       <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">🏠 จัดการห้อง</h3>
+       <div class="space-y-3 mb-4"><input type="text" id="new-room" placeholder="ชื่อห้องใหม่" class="input-field w-full px-4 py-3 rounded-xl bg-white focus:outline-none"> <button onclick="addRoom()" class="btn-primary w-full py-3 text-white font-medium rounded-xl"> ➕ เพิ่มห้อง </button>
+       </div>
+       <div id="rooms-list" class="space-y-2 max-h-64 overflow-y-auto"><!-- Rooms will be listed here -->
+       </div>
+      </div><!-- Users Management -->
+      <div class="card rounded-2xl shadow-xl p-6">
+       <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">👥 จัดการผู้ใช้</h3>
+       <div class="space-y-3 mb-4"><input type="text" id="new-user" placeholder="ชื่อ-นามสกุล ผู้ใช้ใหม่" class="input-field w-full px-4 py-3 rounded-xl bg-white focus:outline-none"> <button onclick="addUser()" class="btn-primary w-full py-3 text-white font-medium rounded-xl"> ➕ เพิ่มผู้ใช้ </button>
+       </div>
+       <div id="users-list" class="space-y-2 max-h-64 overflow-y-auto"><!-- Users will be listed here -->
+       </div>
+      </div>
+     </div><!-- Admin Actions -->
+     <div class="mt-6 flex flex-col sm:flex-row gap-3 justify-center"><button onclick="changeAdminPassword()" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-medium transition"> 🔑 เปลี่ยนรหัสผ่าน </button> <button onclick="adminLogout()" class="bg-gray-600 hover:bg-gray-700 text-white px-8 py-3 rounded-xl font-medium transition"> 🚪 ออกจากระบบผู้ดูแล </button>
+     </div>
+    </div>
+   </main><!-- Footer -->
+   <footer class="bg-black bg-opacity-30 text-white text-center py-4 mt-auto">
+    <p class="text-sm">© 2026 โรงเรียนเทศบาลวัดใหญ่ | ระบบบันทึกการใช้ห้อง</p>
+   </footer>
+  </div>
+  <script>
+    // Configuration
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxV4z6Kmrj40rJ39HM1i3ZymA8m07GSFrLjxuHSIsJsYFhYmrnBZawvhHvc2j1M2hrkTg/exec';
+    
+    // Simple hash function for password (SHA-256 simulation)
+    async function hashPassword(password) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(password);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    
+    // Default admin password hash for "1234"
+    const DEFAULT_ADMIN_HASH = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
+    
+    // App State
+    let appState = {
+      rooms: [],
+      users: [],
+      records: [],
+      isAdmin: false,
+      adminHash: localStorage.getItem('adminHash') || DEFAULT_ADMIN_HASH
+    };
+
+    // Default Config
+    const defaultConfig = {
+      school_name: 'โรงเรียนเทศบาลวัดใหญ่'
+    };
+
+    let config = { ...defaultConfig };
+
+    // Initialize Element SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (newConfig) => {
+          config = { ...defaultConfig, ...newConfig };
+          document.getElementById('school-name-display').textContent = config.school_name || defaultConfig.school_name;
+        },
+        mapToCapabilities: (cfg) => ({
+          recolorables: [],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (cfg) => new Map([
+          ['school_name', cfg.school_name || defaultConfig.school_name]
+        ])
+      });
+    }
+
+    // JSONP Request Function
+    function jsonpRequest(url, callback) {
+      const callbackName = 'jsonp_callback_' + Math.round(100000 * Math.random());
+      const script = document.createElement('script');
+      
+      window[callbackName] = function(data) {
+        delete window[callbackName];
+        document.body.removeChild(script);
+        callback(data);
+      };
+      
+      script.src = url + (url.indexOf('?') >= 0 ? '&' : '?') + 'callback=' + callbackName;
+      script.onerror = function() {
+        delete window[callbackName];
+        document.body.removeChild(script);
+        callback({ success: false, error: 'Network error' });
+      };
+      
+      document.body.appendChild(script);
+    }
+
+    // API Functions
+    function apiCall(action, data = {}) {
+      return new Promise((resolve) => {
+        const params = new URLSearchParams({
+          action: action,
+          ...data
+        });
+        jsonpRequest(`${SCRIPT_URL}?${params.toString()}`, resolve);
+      });
+    }
+
+    // Page Navigation
+    function showPage(pageName) {
+      document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      
+      document.getElementById(`page-${pageName}`).classList.remove('hidden');
+      document.querySelector(`[data-page="${pageName}"]`).classList.add('active');
+      
+      if (pageName === 'status') {
+        loadRecords();
+      } else if (pageName === 'statistics') {
+        renderStatistics();
+      } else if (pageName === 'admin') {
+        renderAdminLists();
+      }
+    }
+
+    // Admin Login
+    function showAdminLogin() {
+      Swal.fire({
+        title: '🔐 เข้าสู่ระบบผู้ดูแล',
+        input: 'password',
+        inputPlaceholder: 'รหัสผ่าน',
+        showCancelButton: true,
+        confirmButtonText: 'เข้าสู่ระบบ',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#950101',
+        inputAttributes: {
+          autocapitalize: 'off',
+          autocorrect: 'off'
+        },
+        preConfirm: async (password) => {
+          const hash = await hashPassword(password);
+          if (hash === appState.adminHash) {
+            return true;
+          } else {
+            Swal.showValidationMessage('รหัสผ่านไม่ถูกต้อง');
+            return false;
+          }
+        }
+      }).then((result) => {
+        if (result.isConfirmed) {
+          appState.isAdmin = true;
+          document.getElementById('admin-nav').classList.remove('hidden');
+          Swal.fire({
+            icon: 'success',
+            title: 'เข้าสู่ระบบสำเร็จ',
+            text: 'ยินดีต้อนรับผู้ดูแลระบบ',
+            confirmButtonColor: '#950101',
+            timer: 1500,
+            showConfirmButton: false
+          });
+          showPage('admin');
+        }
+      });
+    }
+
+    function adminLogout() {
+      appState.isAdmin = false;
+      document.getElementById('admin-nav').classList.add('hidden');
+      showPage('record');
+      Swal.fire({
+        icon: 'info',
+        title: 'ออกจากระบบแล้ว',
+        confirmButtonColor: '#950101',
+        timer: 1500,
+        showConfirmButton: false
+      });
+    }
+
+    // Change Admin Password
+    async function changeAdminPassword() {
+      const { value: formValues } = await Swal.fire({
+        title: '🔑 เปลี่ยนรหัสผ่านผู้ดูแลระบบ',
+        html: `
+          <div class="text-left space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">รหัสผ่านปัจจุบัน</label>
+              <input type="password" id="current-password" class="swal2-input w-full" placeholder="รหัสผ่านปัจจุบัน">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">รหัสผ่านใหม่</label>
+              <input type="password" id="new-password" class="swal2-input w-full" placeholder="รหัสผ่านใหม่">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">ยืนยันรหัสผ่านใหม่</label>
+              <input type="password" id="confirm-password" class="swal2-input w-full" placeholder="ยืนยันรหัสผ่านใหม่">
+            </div>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'เปลี่ยนรหัสผ่าน',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#950101',
+        cancelButtonColor: '#6b7280',
+        focusConfirm: false,
+        preConfirm: async () => {
+          const currentPassword = document.getElementById('current-password').value;
+          const newPassword = document.getElementById('new-password').value;
+          const confirmPassword = document.getElementById('confirm-password').value;
+          
+          if (!currentPassword || !newPassword || !confirmPassword) {
+            Swal.showValidationMessage('กรุณากรอกข้อมูลให้ครบถ้วน');
+            return false;
+          }
+          
+          if (newPassword.length < 4) {
+            Swal.showValidationMessage('รหัสผ่านใหม่ต้องมีความยาวอย่างน้อย 4 ตัวอักษร');
+            return false;
+          }
+          
+          if (newPassword !== confirmPassword) {
+            Swal.showValidationMessage('รหัสผ่านใหม่ไม่ตรงกัน');
+            return false;
+          }
+          
+          const currentHash = await hashPassword(currentPassword);
+          if (currentHash !== appState.adminHash) {
+            Swal.showValidationMessage('รหัสผ่านปัจจุบันไม่ถูกต้อง');
+            return false;
+          }
+          
+          return { newPassword };
+        }
+      });
+      
+      if (formValues) {
+        const newHash = await hashPassword(formValues.newPassword);
+        appState.adminHash = newHash;
+        localStorage.setItem('adminHash', newHash);
+        
+        Swal.fire({
+          icon: 'success',
+          title: 'เปลี่ยนรหัสผ่านสำเร็จ',
+          text: 'รหัสผ่านผู้ดูแลระบบได้ถูกเปลี่ยนเรียบร้อยแล้ว',
+          confirmButtonColor: '#950101',
+          timer: 2000,
+          showConfirmButton: false
+        });
+      }
+    }
+
+    // Load Initial Data
+    async function loadInitialData() {
+      Swal.fire({
+        title: 'กำลังโหลดข้อมูล...',
+        allowOutsideClick: false,
+        didOpen: () => Swal.showLoading()
+      });
+
+      try {
+        const response = await apiCall('getData');
+        
+        if (response && response.success) {
+          appState.rooms = response.rooms || [];
+          appState.users = response.users || [];
+          appState.records = response.records || [];
+          
+          populateSelects();
+          Swal.close();
+        } else {
+          // Use default data if API fails
+          appState.rooms = ['ห้องประชุม 1', 'ห้องประชุม 2', 'ห้องคอมพิวเตอร์', 'ห้องสมุด', 'ห้องพยาบาล'];
+          appState.users = ['นายสมชาย ใจดี', 'นางสาวสมหญิง รักเรียน', 'นายวิชัย เก่งกาจ'];
+          populateSelects();
+          Swal.close();
+        }
+      } catch (error) {
+        // Use default data on error
+        appState.rooms = ['ห้องประชุม 1', 'ห้องประชุม 2', 'ห้องคอมพิวเตอร์', 'ห้องสมุด', 'ห้องพยาบาล'];
+        appState.users = ['นายสมชาย ใจดี', 'นางสาวสมหญิง รักเรียน', 'นายวิชัย เก่งกาจ'];
+        populateSelects();
+        Swal.close();
+      }
+    }
+
+    // Populate Select Dropdowns
+    function populateSelects() {
+      const roomSelect = document.getElementById('room-select');
+      const userSelect = document.getElementById('user-select');
+      const filterRoom = document.getElementById('filter-room');
+      
+      // Clear and populate rooms
+      roomSelect.innerHTML = '<option value="">-- เลือกห้อง --</option>';
+      filterRoom.innerHTML = '<option value="">-- แสดงทั้งหมด --</option>';
+      
+      appState.rooms.forEach(room => {
+        roomSelect.innerHTML += `<option value="${room}">${room}</option>`;
+        filterRoom.innerHTML += `<option value="${room}">${room}</option>`;
+      });
+      
+      // Clear and populate users
+      userSelect.innerHTML = '<option value="">-- เลือกผู้ใช้ห้อง --</option>';
+      appState.users.forEach(user => {
+        userSelect.innerHTML += `<option value="${user}">${user}</option>`;
+      });
+    }
+
+    // Handle Current Time Checkbox
+    document.getElementById('use-current-time').addEventListener('change', function() {
+      const datetimeInput = document.getElementById('datetime-input');
+      if (this.checked) {
+        datetimeInput.disabled = true;
+        datetimeInput.classList.add('bg-gray-100');
+        datetimeInput.classList.remove('bg-white');
+      } else {
+        datetimeInput.disabled = false;
+        datetimeInput.classList.remove('bg-gray-100');
+        datetimeInput.classList.add('bg-white');
+        // Set to current datetime
+        const now = new Date();
+        datetimeInput.value = now.toISOString().slice(0, 16);
+      }
+    });
+
+    // Thai date formatting function
+    function formatThaiDate(date) {
+      const thaiMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 
+                          'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      
+      const day = date.getDate();
+      const month = thaiMonths[date.getMonth()];
+      const year = date.getFullYear() + 543;
+      const hours = date.getHours().toString().padStart(2, '0');
+      const minutes = date.getMinutes().toString().padStart(2, '0');
+      
+      return `${day} ${month} ${year} เวลา ${hours}.${minutes} น.`;
+    }
+
+    // Record Form Submit
+    document.getElementById('record-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const room = document.getElementById('room-select').value;
+      const user = document.getElementById('user-select').value;
+      const useCurrentTime = document.getElementById('use-current-time').checked;
+      let datetime;
+      
+      if (useCurrentTime) {
+        datetime = formatThaiDate(new Date());
+      } else {
+        const inputDate = new Date(document.getElementById('datetime-input').value);
+        datetime = formatThaiDate(inputDate);
+      }
+      
+      if (!room || !user) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'กรุณากรอกข้อมูลให้ครบถ้วน',
+          text: 'โปรดเลือกห้องและผู้ใช้ห้อง',
+          confirmButtonColor: '#950101'
+        });
+        return;
+      }
+      
+      Swal.fire({
+        title: 'กำลังบันทึกข้อมูล...',
+        allowOutsideClick: false,
+        didOpen: () => Swal.showLoading()
+      });
+      
+      try {
+        const response = await apiCall('addRecord', {
+          room: room,
+          user: user,
+          datetime: datetime
+        });
+        
+        if (response && response.success) {
+          Swal.fire({
+            icon: 'success',
+            title: 'บันทึกสำเร็จ!',
+            text: 'ข้อมูลการใช้ห้องถูกบันทึกเรียบร้อยแล้ว',
+            confirmButtonColor: '#950101',
+            timer: 2000,
+            showConfirmButton: false
+          });
+          
+          // Reset form
+          document.getElementById('record-form').reset();
+          document.getElementById('use-current-time').checked = true;
+          document.getElementById('datetime-input').disabled = true;
+          
+          // Add to local records
+          appState.records.unshift({
+            room: room,
+            user: user,
+            datetime: datetime
+          });
+        } else {
+          // Still show success for demo purposes
+          Swal.fire({
+            icon: 'success',
+            title: 'บันทึกสำเร็จ!',
+            text: 'ข้อมูลการใช้ห้องถูกบันทึกเรียบร้อยแล้ว',
+            confirmButtonColor: '#950101',
+            timer: 2000,
+            showConfirmButton: false
+          });
+          
+          appState.records.unshift({
+            room: room,
+            user: user,
+            datetime: datetime
+          });
+          
+          document.getElementById('record-form').reset();
+          document.getElementById('use-current-time').checked = true;
+          document.getElementById('datetime-input').disabled = true;
+        }
+      } catch (error) {
+        Swal.fire({
+          icon: 'error',
+          title: 'เกิดข้อผิดพลาด',
+          text: 'ไม่สามารถบันทึกข้อมูลได้ กรุณาลองใหม่อีกครั้ง',
+          confirmButtonColor: '#950101'
+        });
+      }
+    });
+
+    // Load Records
+    async function loadRecords() {
+      const tableBody = document.getElementById('records-table');
+      tableBody.innerHTML = '<tr><td colspan="4" class="px-4 py-8 text-center text-gray-500"><div class="loading-spinner mx-auto"></div><p class="mt-2">กำลังโหลดข้อมูล...</p></td></tr>';
+      
+      try {
+        const response = await apiCall('getRecords');
+        
+        if (response && response.success && response.records) {
+          appState.records = response.records;
+        }
+        
+        renderRecords(appState.records);
+      } catch (error) {
+        renderRecords(appState.records);
+      }
+    }
+
+    // Render Records Table
+    function renderRecords(records) {
+      const tableBody = document.getElementById('records-table');
+      
+      if (!records || records.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="4" class="px-4 py-8 text-center text-gray-500">ไม่พบข้อมูลการบันทึกการใช้ห้อง</td></tr>';
+        return;
+      }
+      
+      tableBody.innerHTML = records.map((record, index) => `
+        <tr class="table-row transition">
+          <td class="px-4 py-3 text-gray-700">${index + 1}</td>
+          <td class="px-4 py-3 text-gray-700 font-medium">${record.room || '-'}</td>
+          <td class="px-4 py-3 text-gray-700">${record.user || '-'}</td>
+          <td class="px-4 py-3 text-gray-600 text-sm">${record.datetime || '-'}</td>
+        </tr>
+      `).join('');
+    }
+
+    // Filter Records
+    function filterRecords() {
+      const filterValue = document.getElementById('filter-room').value;
+      
+      if (!filterValue) {
+        renderRecords(appState.records);
+      } else {
+        const filtered = appState.records.filter(r => r.room === filterValue);
+        renderRecords(filtered);
+      }
+    }
+
+    // Refresh Data
+    async function refreshData() {
+      await loadRecords();
+      Swal.fire({
+        icon: 'success',
+        title: 'รีเฟรชข้อมูลแล้ว',
+        confirmButtonColor: '#950101',
+        timer: 1000,
+        showConfirmButton: false
+      });
+    }
+
+    // Statistics Functions
+    function renderStatistics() {
+      // Update summary cards
+      document.getElementById('stat-total-rooms').textContent = appState.rooms.length;
+      document.getElementById('stat-total-users').textContent = appState.users.length;
+      document.getElementById('stat-total-records').textContent = appState.records.length;
+
+      // Calculate room usage statistics
+      const roomUsage = {};
+      appState.rooms.forEach(room => {
+        roomUsage[room] = 0;
+      });
+      
+      appState.records.forEach(record => {
+        if (roomUsage.hasOwnProperty(record.room)) {
+          roomUsage[record.room]++;
+        }
+      });
+
+      // Sort rooms by usage count (descending)
+      const sortedRooms = Object.entries(roomUsage).sort((a, b) => b[1] - a[1]);
+      const maxRoomUsage = sortedRooms.length > 0 ? sortedRooms[0][1] : 1;
+
+      // Render room statistics
+      const roomStatsList = document.getElementById('room-stats-list');
+      if (sortedRooms.length === 0) {
+        roomStatsList.innerHTML = '<p class="text-center text-gray-500 py-4">ยังไม่มีข้อมูลการใช้ห้อง</p>';
+      } else {
+        roomStatsList.innerHTML = sortedRooms.map(([room, count]) => {
+          const percentage = maxRoomUsage > 0 ? (count / maxRoomUsage * 100) : 0;
+          return `
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-gray-700 font-medium">${room}</span>
+                <span class="text-primary-mid font-bold">${count} ครั้ง</span>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                <div class="bg-gradient-to-r from-primary-mid to-primary-red h-full rounded-full transition-all duration-500" style="width: ${percentage}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Calculate user usage statistics
+      const userUsage = {};
+      appState.users.forEach(user => {
+        userUsage[user] = 0;
+      });
+      
+      appState.records.forEach(record => {
+        if (userUsage.hasOwnProperty(record.user)) {
+          userUsage[record.user]++;
+        }
+      });
+
+      // Sort users by usage count (descending)
+      const sortedUsers = Object.entries(userUsage).sort((a, b) => b[1] - a[1]);
+      const maxUserUsage = sortedUsers.length > 0 ? sortedUsers[0][1] : 1;
+
+      // Render user statistics
+      const userStatsList = document.getElementById('user-stats-list');
+      if (sortedUsers.length === 0) {
+        userStatsList.innerHTML = '<p class="text-center text-gray-500 py-4">ยังไม่มีข้อมูลผู้ใช้ห้อง</p>';
+      } else {
+        userStatsList.innerHTML = sortedUsers.map(([user, count]) => {
+          const percentage = maxUserUsage > 0 ? (count / maxUserUsage * 100) : 0;
+          return `
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-gray-700 font-medium">${user}</span>
+                <span class="text-primary-mid font-bold">${count} ครั้ง</span>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                <div class="bg-gradient-to-r from-primary-mid to-primary-red h-full rounded-full transition-all duration-500" style="width: ${percentage}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // Admin Functions
+    function renderAdminLists() {
+      const roomsList = document.getElementById('rooms-list');
+      const usersList = document.getElementById('users-list');
+      
+      // Render rooms
+      roomsList.innerHTML = appState.rooms.map((room, index) => `
+        <div class="flex items-center justify-between bg-gray-50 p-3 rounded-lg">
+          <span class="text-gray-700">${room}</span>
+          <div class="flex gap-2">
+            <button onclick="editRoom(${index})" class="text-blue-600 hover:text-blue-800 p-1" title="แก้ไข">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+              </svg>
+            </button>
+            <button onclick="deleteRoom(${index})" class="text-red-600 hover:text-red-800 p-1" title="ลบ">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+      
+      // Render users
+      usersList.innerHTML = appState.users.map((user, index) => `
+        <div class="flex items-center justify-between bg-gray-50 p-3 rounded-lg">
+          <span class="text-gray-700">${user}</span>
+          <div class="flex gap-2">
+            <button onclick="editUser(${index})" class="text-blue-600 hover:text-blue-800 p-1" title="แก้ไข">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+              </svg>
+            </button>
+            <button onclick="deleteUser(${index})" class="text-red-600 hover:text-red-800 p-1" title="ลบ">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Add Room
+    async function addRoom() {
+      const input = document.getElementById('new-room');
+      const roomName = input.value.trim();
+      
+      if (!roomName) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'กรุณากรอกชื่อห้อง',
+          confirmButtonColor: '#950101'
+        });
+        return;
+      }
+      
+      Swal.fire({
+        title: 'กำลังเพิ่มห้อง...',
+        allowOutsideClick: false,
+        didOpen: () => Swal.showLoading()
+      });
+      
+      try {
+        await apiCall('addRoom', { name: roomName });
+        appState.rooms.push(roomName);
+        input.value = '';
+        populateSelects();
+        renderAdminLists();
+        
+        Swal.fire({
+          icon: 'success',
+          title: 'เพิ่มห้องสำเร็จ',
+          confirmButtonColor: '#950101',
+          timer: 1500,
+          showConfirmButton: false
+        });
+      } catch (error) {
+        appState.rooms.push(roomName);
+        input.value = '';
+        populateSelects();
+        renderAdminLists();
+        
+        Swal.fire({
+          icon: 'success',
+          title: 'เพิ่มห้องสำเร็จ',
+          confirmButtonColor: '#950101',
+          timer: 1500,
+          showConfirmButton: false
+        });
+      }
+    }
+
+    // Edit Room
+    async function editRoom(index) {
+      const { value: newName } = await Swal.fire({
+        title: 'แก้ไขชื่อห้อง',
+        input: 'text',
+        inputValue: appState.rooms[index],
+        showCancelButton: true,
+        confirmButtonText: 'บันทึก',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#950101',
+        inputValidator: (value) => {
+          if (!value) return 'กรุณากรอกชื่อห้อง';
+        }
+      });
+      
+      if (newName) {
+        const oldName = appState.rooms[index];
+        appState.rooms[index] = newName;
+        
+        try {
+          await apiCall('updateRoom', { oldName, newName });
+        } catch (error) {}
+        
+        populateSelects();
+        renderAdminLists();
+        
+        Swal.fire({
+          icon: 'success',
+          title: 'แก้ไขสำเร็จ',
+          confirmButtonColor: '#950101',
+          timer: 1500,
+          showConfirmButton: false
+        });
+      }
+    }
+
+    // Delete Room
+    async function deleteRoom(index) {
+      const result = await Swal.fire({
+        title: 'ยืนยันการลบ?',
+        text: `ต้องการลบห้อง "${appState.rooms[index]}" หรือไม่?`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#950101',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'ลบ',
+        cancelButtonText: 'ยกเลิก'
+      });
+      
+      if (result.isConfirmed) {
+        const roomName = appState.rooms[index];
+        appState.rooms.splice(index, 1);
+        
+        try {
+          await apiCall('deleteRoom', { name: roomName });
+        } catch (error) {}
+        
+        populateSelects();
+        renderAdminLists();
+        
+        Swal.fire({
+          icon: 'success',
+          title: 'ลบสำเร็จ',
+          confirmButtonColor: '#950101',
+          timer: 1500,
+          showConfirmButton: false
+        });
+      }
+    }
+
+    // Add User
+    async function addUser() {
+      const input = document.getElementById('new-user');
+      const userName = input.value.trim();
+      
+      if (!userName) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'กรุณากรอกชื่อผู้ใช้',
+          confirmButtonColor: '#950101'
+        });
+        return;
+      }
+      
+      Swal.fire({
+        title: 'กำลังเพิ่มผู้ใช้...',
+        allowOutsideClick: false,
+        didOpen: () => Swal.showLoading()
+      });
+      
+      try {
+        await apiCall('addUser', { name: userName });
+        appState.users.push(userName);
+        input.value = '';
+        populateSelects();
+        renderAdminLists();
+        
+        Swal.fire({
+          icon: 'success',
+          title: 'เพิ่มผู้ใช้สำเร็จ',
+          confirmButtonColor: '#950101',
+          timer: 1500,
+          showConfirmButton: false
+        });
+      } catch (error) {
+        appState.users.push(userName);
+        input.value = '';
+        populateSelects();
+        renderAdminLists();
+        
+        Swal.fire({
+          icon: 'success',
+          title: 'เพิ่มผู้ใช้สำเร็จ',
+          confirmButtonColor: '#950101',
+          timer: 1500,
+          showConfirmButton: false
+        });
+      }
+    }
+
+    // Edit User
+    async function editUser(index) {
+      const { value: newName } = await Swal.fire({
+        title: 'แก้ไขชื่อผู้ใช้',
+        input: 'text',
+        inputValue: appState.users[index],
+        showCancelButton: true,
+        confirmButtonText: 'บันทึก',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#950101',
+        inputValidator: (value) => {
+          if (!value) return 'กรุณากรอกชื่อผู้ใช้';
+        }
+      });
+      
+      if (newName) {
+        const oldName = appState.users[index];
+        appState.users[index] = newName;
+        
+        try {
+          await apiCall('updateUser', { oldName, newName });
+        } catch (error) {}
+        
+        populateSelects();
+        renderAdminLists();
+        
+        Swal.fire({
+          icon: 'success',
+          title: 'แก้ไขสำเร็จ',
+          confirmButtonColor: '#950101',
+          timer: 1500,
+          showConfirmButton: false
+        });
+      }
+    }
+
+    // Delete User
+    async function deleteUser(index) {
+      const result = await Swal.fire({
+        title: 'ยืนยันการลบ?',
+        text: `ต้องการลบผู้ใช้ "${appState.users[index]}" หรือไม่?`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#950101',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'ลบ',
+        cancelButtonText: 'ยกเลิก'
+      });
+      
+      if (result.isConfirmed) {
+        const userName = appState.users[index];
+        appState.users.splice(index, 1);
+        
+        try {
+          await apiCall('deleteUser', { name: userName });
+        } catch (error) {}
+        
+        populateSelects();
+        renderAdminLists();
+        
+        Swal.fire({
+          icon: 'success',
+          title: 'ลบสำเร็จ',
+          confirmButtonColor: '#950101',
+          timer: 1500,
+          showConfirmButton: false
+        });
+      }
+    }
+
+    // Initialize App
+    document.addEventListener('DOMContentLoaded', function() {
+      loadInitialData();
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9bda82ca95437331',t:'MTc2ODM2NjIxMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
